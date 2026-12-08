@@ -1,0 +1,9 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+onlyBuiltDependencies:
+  - electron-winstaller
+  - esbuild
+  - node-pty
+overrides:
+  '@workloom/ui@0.1.19': file:vendor/workloom-ui-0.1.19.tgz
