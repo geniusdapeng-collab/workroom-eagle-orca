@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { resolveServiceFrontPublication } from "./service-front-publication.js";
 
 describe("C 端发布事实", () => {
-  it("本机内置客户端只标为预览，且不生成会误导手机的回环地址二维码", () => {
+  it("本机内置客户端保留预览地址，未配置身份时关闭匿名入口", () => {
     const result = resolveServiceFrontPublication({
       workspaceId: "ws-1",
       bundledClientAvailable: true,
@@ -11,12 +11,26 @@ describe("C 端发布事实", () => {
     expect(result).toMatchObject({
       url: "http://127.0.0.1:8787/app/c/",
       urlSource: "bundled-preview",
-      overall: "preview",
+      overall: "blocked",
       publicReachable: false,
       workspaceRoutingReady: true,
       qrAvailable: false,
     });
-    expect(result.channels.find((channel) => channel.key === "h5")?.status).toBe("preview");
+    expect(result.channels.find((channel) => channel.key === "h5")?.status).toBe("blocked");
+  });
+
+  it("只有显式配置的回环开发服务允许测试身份", () => {
+    const env = {
+      NODE_ENV: "development",
+      SERVER_PORT: "8787",
+      SERVICE_C_WORKSPACE_ID: "ws-1",
+      SERVICE_C_DEMO_AUTH: "true",
+    };
+    const input = { workspaceId: "ws-1", bundledClientAvailable: true };
+    expect(resolveServiceFrontPublication({ ...input, env: { ...env, SERVER_HOST: "127.0.0.1" } }))
+      .toMatchObject({ overall: "preview", qrAvailable: false });
+    expect(resolveServiceFrontPublication({ ...input, env: { ...env, SERVER_HOST: "0.0.0.0" } }))
+      .toMatchObject({ overall: "blocked", qrAvailable: false });
   });
 
   it("按工作区选择公开地址，但未绑定工作区时保持阻断且不出二维码", () => {

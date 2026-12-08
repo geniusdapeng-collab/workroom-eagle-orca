@@ -1,13 +1,13 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { issueH5EntryToken } from "./channels.js";
 
 const secret = "h5-entry-production-test-secret-at-least-32-characters";
 let request: (body: Record<string, unknown>) => Promise<Response>;
 
 beforeAll(async () => {
-  process.env.SERVICE_C_DEMO_AUTH = "false";
-  process.env.SERVICE_C_H5_ENTRY_SECRET = secret;
-  // 动态导入保证网关在正式认证配置下初始化；这些用例均在访问数据库前完成拒绝。
+  vi.stubEnv("SERVICE_C_DEMO_AUTH", undefined);
+  vi.stubEnv("SERVICE_C_H5_ENTRY_SECRET", secret);
+  // 在没有演示开关的配置下加载网关。这些请求应在查库前被拒绝。
   const { serviceGateway } = await import("./gateway.js");
   request = (body) => Promise.resolve(serviceGateway.request("/session", {
     method: "POST",
@@ -15,6 +15,8 @@ beforeAll(async () => {
     body: JSON.stringify({ channel: "h5", ...body }),
   }));
 });
+
+afterAll(() => vi.unstubAllEnvs());
 
 describe("正式 H5 会话入口", () => {
   it("不接受客户端自报身份绕过签名", async () => {
