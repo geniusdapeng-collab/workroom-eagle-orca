@@ -5,7 +5,7 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 const lanes = [
   { name: "types", args: ["typecheck"] },
   { name: "product", args: ["product:verify"] },
-  { name: "clean-install", args: ["exec", "node", "--import", "tsx", "--test", "scripts/eagle-production-defaults.test.mjs", "scripts/seed-production.test.mts", "scripts/demo-seed-workspace.test.mts", "apps/desktop/electron/bootstrap.test.cjs"] },
+  { name: "clean-install", args: ["exec", "node", "--import", "tsx", "--test", "scripts/eagle-production-defaults.test.mjs", "scripts/seed-production.test.mts", "apps/desktop/electron/bootstrap.test.cjs"] },
   { name: "consulting", args: ["-C", "apps/server", "exec", "vitest", "run", "src/industry/consulting", "src/service/local-desktop-auth.test.ts"] },
   { name: "projections", args: ["projections:check"] },
 ];

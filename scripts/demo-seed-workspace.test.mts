@@ -44,7 +44,7 @@ test("both real seed entry points reject different targets before opening either
     for (const file of ["seed.ts", "seed-consulting.ts"]) {
       const command = promisify(execFile)(process.execPath, ["--import", "tsx", `scripts/${file}`], {
         cwd: fileURLToPath(new URL("../", import.meta.url)), timeout: 15000,
-        env: { ...process.env, DATABASE_URL: `postgres://unit-owner:unit-only-secret@127.0.0.1:${ports[0]}/unit`,
+        env: { ...process.env, NODE_ENV: "test", WORKLOOM_TEST_FIXTURES: "1", DATABASE_URL: `postgres://unit-owner:unit-only-secret@127.0.0.1:${ports[0]}/unit`,
           DATABASE_GATEWAY_URL: `postgres://unit-gateway:unit-only-secret@127.0.0.1:${ports[1]}/unit` },
       });
       await assert.rejects(command, (error) => {
